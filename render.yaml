@@ -12,14 +12,16 @@ services:
         value: prod
       - key: PORT
         value: "8080"
-      # Connect to your managed MySQL instance (e.g. Aiven / Railway / TiDB Serverless / PlanetScale / AWS RDS)
-      # Leave DB_URL blank ONLY if testing with ephemeral embedded storage (see application-prod.properties note).
-      - key: DB_URL
-        sync: false
-      - key: DB_USERNAME
-        sync: false
-      - key: DB_PASSWORD
-        sync: false
+      # Optional managed MySQL 8 credentials (Aiven / Railway / TiDB Serverless / RDS).
+      # Add these in Render Dashboard -> Environment for permanent MySQL storage.
+      # Without them, application-prod.properties automatically falls back to embedded MySQL-mode storage
+      # so this 1-click Blueprint deploys and boots immediately.
+      # - key: DB_URL
+      #   sync: false
+      # - key: DB_USERNAME
+      #   sync: false
+      # - key: DB_PASSWORD
+      #   sync: false
       # 32-byte Base64-encoded AES-256 master key for post-booking E2EE
       # Generate with: openssl rand -base64 32
       - key: KAAMCONNECT_MASTER_KEY
