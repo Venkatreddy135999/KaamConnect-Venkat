@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head('Services & Fair Rate Card')}"></head>
+<body class="d-flex flex-column min-vh-100">
+
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
+<section class="py-5">
+    <div class="container">
+        <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+            <div>
+                <span class="badge-offer mb-2 d-inline-block"><i class="bi bi-gift-fill me-1"></i>First booking gets 30% OFF total price</span>
+                <h1 class="fw-bold mb-1">Transparent Service Rate Card</h1>
+                <p class="text-muted mb-0">Reasonable Indian market labour estimates and how each service is typically billed in practice.</p>
+            </div>
+            <a th:href="@{/workers}" class="btn btn-kc-primary">Search Workers Now</a>
+        </div>
+
+        <div class="kc-card overflow-hidden">
+            <div class="table-responsive">
+                <table class="table kc-table mb-0">
+                    <thead>
+                    <tr>
+                        <th>Service / Worker</th>
+                        <th>Estimated Hourly Rate (Labour)</th>
+                        <th>Standard Billing Method in Practice</th>
+                        <th>Min Slab</th>
+                        <th class="text-end">Action</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="cat : ${categories}">
+                        <td>
+                            <div class="d-flex align-items-center gap-3">
+                                <span class="kc-stat-icon icon-blue flex-shrink-0" style="width:38px;height:38px;font-size:1.05rem;">
+                                    <i class="bi" th:classappend="${cat.iconClass}"></i>
+                                </span>
+                                <div>
+                                    <div class="fw-bold text-dark" th:text="${cat.categoryName}">Plumber</div>
+                                    <div class="small text-muted" th:text="${cat.description}">Description</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="tabular-nums fw-bold text-primary text-nowrap"
+                            th:text="'₹' + ${#numbers.formatDecimal(cat.minHourlyRate, 0, 0)} + ' – ₹' + ${#numbers.formatDecimal(cat.maxHourlyRate, 0, 0)} + ' / hr'">
+                            ₹200 – ₹400 / hr
+                        </td>
+                        <td class="text-muted small" th:text="${cat.billingMethod}">Charged per visit/job.</td>
+                        <td class="small fw-semibold text-nowrap" th:text="${cat.minBookingHours} + (${cat.minBookingHours == 1} ? ' hr' : ' hrs')">1 hr</td>
+                        <td class="text-end text-nowrap">
+                            <a th:href="@{/workers(categoryId=${cat.id})}" class="btn btn-kc-outline btn-sm">Find Pros</a>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="row g-3 mt-4">
+            <div class="col-md-6">
+                <div class="kc-card p-3 h-100">
+                    <h6 class="fw-bold mb-1"><i class="bi bi-shield-lock-fill text-primary me-2"></i>Materials &amp; Spare Parts</h6>
+                    <p class="small text-muted mb-0">Spare parts, gas refills, paints, or hardware items are always billed transparently at actual shop cost — agreed before work begins inside your E2EE booking chat.</p>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="kc-card p-3 h-100">
+                    <h6 class="fw-bold mb-1"><i class="bi bi-award-fill text-warning me-2"></i>Worker-First Economics</h6>
+                    <p class="small text-muted mb-0">Our rates respect workers' livelihoods. Plus, every 5 completed bookings automatically unlock a ₹500 incentive bonus paid directly to the worker.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div th:replace="~{fragments/layout :: toasts}"></div>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

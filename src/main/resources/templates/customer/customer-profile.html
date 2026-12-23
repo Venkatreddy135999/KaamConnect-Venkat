@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head('My Profile')}"></head>
+<body class="d-flex flex-column min-vh-100">
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
+<section class="py-4">
+    <div class="container" style="max-width: 720px;">
+        <h3 class="fw-bold mb-3">My Profile</h3>
+        <div class="kc-card p-4">
+            <form th:action="@{/customer/profile}" th:object="${profileForm}" method="post" class="d-grid gap-3">
+                <div>
+                    <label class="form-label small fw-semibold">Email Address (read-only)</label>
+                    <input type="email" th:value="${userEntity.email}" class="form-control bg-light" readonly>
+                </div>
+                <div>
+                    <label class="form-label small fw-semibold">Full Name</label>
+                    <input type="text" th:field="*{fullName}" class="form-control">
+                    <div class="text-danger small mt-1" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></div>
+                </div>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Phone Number</label>
+                        <input type="text" th:field="*{phone}" class="form-control">
+                        <div class="text-danger small mt-1" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">City</label>
+                        <input type="text" th:field="*{city}" class="form-control">
+                        <div class="text-danger small mt-1" th:if="${#fields.hasErrors('city')}" th:errors="*{city}"></div>
+                    </div>
+                </div>
+                <div>
+                    <button type="submit" class="btn btn-kc-primary px-4">Save Changes</button>
+                    <a th:href="@{/customer/dashboard}" class="btn btn-kc-outline ms-2">Back to Dashboard</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+
+<div th:replace="~{fragments/layout :: toasts}"></div>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

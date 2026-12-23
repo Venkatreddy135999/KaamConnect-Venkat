@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head('Every Work. The Right Worker.')}"></head>
+<body class="d-flex flex-column min-vh-100">
+
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
+<!-- Hero Section -->
+<section class="kc-hero">
+    <div class="container">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-7">
+                <span class="kc-hero-eyebrow mb-3">
+                    <i class="bi bi-patch-check-fill text-warning"></i>
+                    Verified Local Workers · Fair Indian Pricing
+                </span>
+                <h1 class="mb-3">Every Work.<br>The Right Worker.</h1>
+                <p class="lead text-light opacity-90 mb-4" style="max-width: 560px;">
+                    Hire trusted plumbers, electricians, AC technicians, painters, drivers, and 10+ other trades at honest hourly rates. Every booking is protected with AES-256-GCM end-to-end encryption.
+                </p>
+
+                <!-- Search Bar -->
+                <form th:action="@{/workers}" method="get" class="hero-search-card mb-3">
+                    <div class="row g-2 align-items-center">
+                        <div class="col-md-5">
+                            <div class="input-group">
+                                <span class="input-group-text bg-white border-0 text-muted"><i class="bi bi-search"></i></span>
+                                <input type="text" name="keyword" class="form-control" placeholder="Plumber, AC repair, wiring...">
+                            </div>
+                        </div>
+                        <div class="col-md-4 border-start border-light-subtle">
+                            <div class="input-group">
+                                <span class="input-group-text bg-white border-0 text-muted"><i class="bi bi-geo-alt"></i></span>
+                                <input type="text" name="location" class="form-control" placeholder="City (e.g. Bengaluru)">
+                            </div>
+                        </div>
+                        <div class="col-md-3 d-grid">
+                            <button type="submit" class="btn btn-kc-accent py-2">Find Workers</button>
+                        </div>
+                    </div>
+                </form>
+
+                <div class="d-flex flex-wrap gap-3 small text-light opacity-90">
+                    <span><i class="bi bi-tag-fill text-warning me-1"></i><strong>30% OFF</strong> first booking</span>
+                    <span><i class="bi bi-shield-lock-fill text-info me-1"></i>E2EE encrypted address &amp; chat</span>
+                    <span><i class="bi bi-award-fill text-warning me-1"></i>No hidden visit charges</span>
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="hero-trust-card">
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <span class="fw-bold text-white"><i class="bi bi-calculator me-2 text-warning"></i>Fair Rate Snapshot</span>
+                        <span class="badge bg-warning text-dark">Standard 2026 Rates</span>
+                    </div>
+                    <div class="d-grid gap-2 small">
+                        <div class="d-flex justify-content-between py-2 border-bottom border-white border-opacity-15">
+                            <span>Plumber / Electrician</span><strong class="tabular-nums text-white">₹200 – ₹400 / hr</strong>
+                        </div>
+                        <div class="d-flex justify-content-between py-2 border-bottom border-white border-opacity-15">
+                            <span>AC Technician</span><strong class="tabular-nums text-white">₹300 – ₹600 / hr</strong>
+                        </div>
+                        <div class="d-flex justify-content-between py-2 border-bottom border-white border-opacity-15">
+                            <span>House Painter</span><strong class="tabular-nums text-white">₹100 – ₹175 / hr</strong>
+                        </div>
+                        <div class="d-flex justify-content-between py-2 border-bottom border-white border-opacity-15">
+                            <span>Driver (On-Demand)</span><strong class="tabular-nums text-white">₹150 – ₹250 / hr</strong>
+                        </div>
+                        <div class="d-flex justify-content-between py-2">
+                            <span>Construction Worker</span><strong class="tabular-nums text-white">₹75 – ₹150 / hr</strong>
+                        </div>
+                    </div>
+                    <a th:href="@{/services}" class="btn btn-light btn-sm w-100 mt-3 fw-semibold text-primary">
+                        View Full 15-Service Rate Card <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 3 Core Promises -->
+<section class="py-4 bg-white border-bottom">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-md-4 d-flex align-items-start gap-3">
+                <span class="kc-stat-icon icon-orange flex-shrink-0"><i class="bi bi-percent"></i></span>
+                <div>
+                    <h6 class="fw-bold mb-1">30% Off Your First Booking</h6>
+                    <p class="small text-muted mb-0">Applied automatically at checkout. KaamConnect covers the discount so workers still receive 100% of their fair rate.</p>
+                </div>
+            </div>
+            <div class="col-md-4 d-flex align-items-start gap-3">
+                <span class="kc-stat-icon icon-blue flex-shrink-0"><i class="bi bi-shield-lock"></i></span>
+                <div>
+                    <h6 class="fw-bold mb-1">Post-Booking End-to-End Encryption</h6>
+                    <p class="small text-muted mb-0">Your home address, job description, and chat messages are locked with unique per-booking AES-256-GCM keys.</p>
+                </div>
+            </div>
+            <div class="col-md-4 d-flex align-items-start gap-3">
+                <span class="kc-stat-icon icon-green flex-shrink-0"><i class="bi bi-trophy"></i></span>
+                <div>
+                    <h6 class="fw-bold mb-1">₹500 Bonus Every 5 Jobs</h6>
+                    <p class="small text-muted mb-0">Skilled workers earn automatic milestone bonuses after every 5 completed bookings — motivating dependable service.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Service Categories -->
+<section class="py-5">
+    <div class="container">
+        <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+            <div>
+                <h2 class="fw-bold mb-1">Browse Service Categories</h2>
+                <p class="text-muted mb-0">15 everyday home, vehicle, and technical services with transparent hourly benchmarks.</p>
+            </div>
+            <a th:href="@{/services}" class="btn btn-kc-outline btn-sm">Compare All Rates <i class="bi bi-arrow-right ms-1"></i></a>
+        </div>
+
+        <div class="row g-3">
+            <div class="col-6 col-md-4 col-lg-3" th:each="cat : ${categories}">
+                <a th:href="@{/workers(categoryId=${cat.id})}" class="kc-card kc-card-hover cat-tile">
+                    <span class="cat-tile-icon"><i class="bi" th:classappend="${cat.iconClass}"></i></span>
+                    <h6 class="fw-bold mb-1" th:text="${cat.categoryName}">Plumber</h6>
+                    <p class="small text-muted mb-3 flex-grow-1" th:text="${#strings.abbreviate(cat.description, 68)}">Repairs and fittings.</p>
+                    <div>
+                        <span class="cat-rate-pill"
+                              th:text="'₹' + ${#numbers.formatDecimal(cat.minHourlyRate, 0, 0)} + ' – ₹' + ${#numbers.formatDecimal(cat.maxHourlyRate, 0, 0)} + ' / hr'">
+                            ₹200 – ₹400 / hr
+                        </span>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Featured Verified Workers -->
+<section class="py-5 bg-white border-top border-bottom">
+    <div class="container">
+        <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+            <div>
+                <h2 class="fw-bold mb-1">Top-Rated Verified Workers</h2>
+                <p class="text-muted mb-0">Highly reviewed professionals ready for booking across major Indian cities.</p>
+            </div>
+            <a th:href="@{/workers}" class="btn btn-kc-primary btn-sm">Browse All Workers</a>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-4" th:each="w : ${featuredWorkers}">
+                <div class="kc-card kc-card-hover p-3 h-100 d-flex flex-column">
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <img th:src="${w.profileImage}" alt="Worker photo" class="worker-avatar">
+                        <div class="min-w-0">
+                            <div class="d-flex align-items-center gap-2 flex-wrap">
+                                <h6 class="fw-bold mb-0 text-truncate" th:text="${w.user.fullName}">Ramesh Sharma</h6>
+                                <span class="badge-verified" th:if="${w.verified}"><i class="bi bi-patch-check-fill me-1"></i>Verified</span>
+                            </div>
+                            <div class="small fw-semibold text-primary" th:text="${w.category.categoryName}">Plumber</div>
+                            <div class="small text-muted">
+                                <i class="bi bi-geo-alt me-1"></i><span th:text="${w.location}">Bengaluru</span>
+                                · <span th:text="${w.experience} + ' yrs exp'">5 yrs exp</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <p class="small text-muted mb-2 flex-grow-1" th:text="${#strings.abbreviate(w.description, 105)}">Experienced worker.</p>
+
+                    <div class="mb-3">
+                        <span class="skill-chip" th:each="sk, iter : ${w.skills}" th:if="${iter.index < 3}" th:text="${sk.skillName}">Skill</span>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+                        <div>
+                            <div class="fw-bold text-dark tabular-nums" th:text="'₹' + ${#numbers.formatDecimal(w.price, 0, 0)} + ' / hr'">₹250 / hr</div>
+                            <div class="small">
+                                <i class="bi bi-star-fill rating-star"></i>
+                                <strong th:text="${#numbers.formatDecimal(w.avgRating, 1, 1)}">4.9</strong>
+                                <span class="text-muted" th:text="'(' + ${w.reviewCount} + ')'">(12)</span>
+                            </div>
+                        </div>
+                        <a th:href="@{/workers/{id}(id=${w.id})}" class="btn btn-kc-primary btn-sm px-3">View &amp; Book</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Worker CTA Banner -->
+<section class="py-5">
+    <div class="container">
+        <div class="kc-card p-4 p-lg-5" style="background: linear-gradient(120deg, #0d2252 0%, #1548b8 100%); border: none;">
+            <div class="row align-items-center g-4 text-white">
+                <div class="col-lg-8">
+                    <span class="badge bg-warning text-dark mb-2 fw-bold">FOR SKILLED &amp; UNSKILLED WORKERS</span>
+                    <h2 class="text-white fw-bold mb-2">Earn Fair Wages + ₹500 Bonus Every 5 Jobs</h2>
+                    <p class="mb-0 text-light opacity-85">
+                        Create your free profile, set your own schedule, get verified by our team, and keep 100% of your service payout — even when a customer uses the 30% welcome offer.
+                    </p>
+                </div>
+                <div class="col-lg-4 text-lg-end">
+                    <a th:href="@{/register(role='worker')}" class="btn btn-kc-accent btn-lg px-4">Join as a Worker</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div th:replace="~{fragments/layout :: toasts}"></div>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

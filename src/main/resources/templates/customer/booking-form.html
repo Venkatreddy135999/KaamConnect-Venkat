@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head('Book ' + ${worker.user.fullName})}"></head>
+<body class="d-flex flex-column min-vh-100">
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
+<section class="py-4">
+    <div class="container" style="max-width: 980px;">
+        <a th:href="@{/workers/{id}(id=${worker.id})}" class="small text-decoration-none text-muted mb-3 d-inline-block">
+            <i class="bi bi-arrow-left me-1"></i>Back to worker profile
+        </a>
+
+        <div class="row g-4">
+            <div class="col-lg-7">
+                <div class="kc-card p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                        <h4 class="fw-bold mb-0">Schedule Service Booking</h4>
+                        <span class="badge-e2ee"><i class="bi bi-shield-lock-fill"></i>AES-256-GCM Secured</span>
+                    </div>
+
+                    <form th:action="@{/bookings}" th:object="${bookingRequest}" method="post" class="d-grid gap-3">
+                        <input type="hidden" id="bookingWorkerId" th:field="*{workerId}">
+
+                        <div class="row g-3">
+                            <div class="col-sm-5">
+                                <label class="form-label small fw-semibold">Service Date</label>
+                                <input type="date" th:field="*{serviceDate}" class="form-control">
+                                <div class="text-danger small mt-1" th:if="${#fields.hasErrors('serviceDate')}" th:errors="*{serviceDate}"></div>
+                            </div>
+                            <div class="col-sm-4">
+                                <label class="form-label small fw-semibold">Start Time</label>
+                                <input type="time" th:field="*{serviceTime}" class="form-control">
+                                <div class="text-danger small mt-1" th:if="${#fields.hasErrors('serviceTime')}" th:errors="*{serviceTime}"></div>
+                            </div>
+                            <div class="col-sm-3">
+                                <label class="form-label small fw-semibold">Est. Hours</label>
+                                <input type="number" id="estimatedHours" th:field="*{estimatedHours}"
+                                       th:min="${worker.category.minBookingHours}" max="12" class="form-control">
+                            </div>
+                        </div>
+
+                        <div id="est-min-notice" class="small text-primary" th:classappend="${estimate.minimumHours <= 1} ? 'd-none'">
+                            <i class="bi bi-info-circle me-1"></i>
+                            Minimum booking slab for <strong th:text="${worker.category.categoryName}">Driver</strong> is
+                            <strong th:text="${estimate.minimumHours} + ' hours'">2 hours</strong>.
+                        </div>
+
+                        <div>
+                            <label class="form-label small fw-semibold">
+                                Service Address <span class="badge bg-dark-subtle text-dark ms-1"><i class="bi bi-lock-fill"></i> Encrypted after submit</span>
+                            </label>
+                            <textarea th:field="*{serviceAddress}" rows="2" class="form-control"
+                                      placeholder="Flat / House No., Street, Landmark, Area, City, PIN"></textarea>
+                            <div class="text-danger small mt-1" th:if="${#fields.hasErrors('serviceAddress')}" th:errors="*{serviceAddress}"></div>
+                        </div>
+
+                        <div>
+                            <label class="form-label small fw-semibold">
+                                Work Description <span class="badge bg-dark-subtle text-dark ms-1"><i class="bi bi-lock-fill"></i> Encrypted after submit</span>
+                            </label>
+                            <textarea th:field="*{workDescription}" rows="3" class="form-control"
+                                      placeholder="Briefly explain the issue, tools/materials if known, and access notes..."></textarea>
+                            <div class="text-danger small mt-1" th:if="${#fields.hasErrors('workDescription')}" th:errors="*{workDescription}"></div>
+                        </div>
+
+                        <div>
+                            <label class="form-label small fw-semibold">Preferred Payment Method</label>
+                            <select th:field="*{paymentMethod}" class="form-select">
+                                <option th:each="pm : ${paymentMethods}" th:value="${pm}" th:text="${pm.label}"></option>
+                            </select>
+                            <div class="form-text">Payment is settled only after you confirm work completion.</div>
+                        </div>
+
+                        <button type="submit" class="btn btn-kc-accent btn-lg mt-2">
+                            <i class="bi bi-shield-lock-fill me-2"></i>Confirm Encrypted Booking
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Live Price Summary -->
+            <div class="col-lg-5">
+                <div class="kc-card p-4 sticky-top" style="top: 86px;">
+                    <div class="d-flex align-items-center gap-3 pb-3 mb-3 border-bottom">
+                        <img th:src="${worker.profileImage}" alt="Worker" class="worker-avatar">
+                        <div>
+                            <h6 class="fw-bold mb-0" th:text="${worker.user.fullName}">Worker</h6>
+                            <div class="small text-primary fw-semibold" th:text="${worker.category.categoryName}">Category</div>
+                            <div class="small text-muted" th:text="${worker.location}">City</div>
+                        </div>
+                    </div>
+
+                    <h6 class="fw-bold mb-3">Transparent Price Breakdown</h6>
+                    <div class="d-grid gap-2 small tabular-nums">
+                        <div class="d-flex justify-content-between">
+                            <span class="text-muted">Hourly Labour Rate</span>
+                            <span class="fw-semibold" th:text="'₹' + ${#numbers.formatDecimal(estimate.hourlyRate, 1, 2)}">₹250.00</span>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <span class="text-muted">Billable Duration</span>
+                            <span class="fw-semibold" id="est-hours" th:text="${estimate.billableHours} + ' hrs'">2 hrs</span>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <span class="text-muted">Subtotal</span>
+                            <span class="fw-semibold" id="est-subtotal" th:text="'₹' + ${#numbers.formatDecimal(estimate.subtotal, 1, 2)}">₹500.00</span>
+                        </div>
+                        <div id="est-discount-row" class="d-flex justify-content-between text-success fw-bold"
+                             th:classappend="${!estimate.firstUserDiscountEligible} ? 'd-none'">
+                            <span><i class="bi bi-gift-fill me-1"></i>First Booking Offer (30% OFF)</span>
+                            <span id="est-discount" th:text="'− ₹' + ${#numbers.formatDecimal(estimate.discountAmount, 1, 2)}">− ₹150.00</span>
+                        </div>
+                        <div class="d-flex justify-content-between pt-2 mt-1 border-top fs-5 fw-bold text-dark">
+                            <span>Total Payable</span>
+                            <span id="est-total" class="text-primary" th:text="'₹' + ${#numbers.formatDecimal(estimate.totalAmount, 1, 2)}">₹350.00</span>
+                        </div>
+                    </div>
+
+                    <div class="e2ee-panel mt-4 small">
+                        <div class="fw-bold text-white mb-1"><i class="bi bi-shield-check text-info me-1"></i>End-to-End Encrypted After Booking</div>
+                        <div class="opacity-75">
+                            We derive a unique 256-bit key (HKDF-SHA256) bound to this booking code, your ID, and your worker's ID. Address, job description, and chat messages are stored only as authenticated <code>AES-256-GCM</code> ciphertext.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div th:replace="~{fragments/layout :: toasts}"></div>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:src="@{/js/booking.js}"></script>
+</body>
+</html>

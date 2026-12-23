@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head('Booking Requests')}"></head>
+<body class="d-flex flex-column min-vh-100">
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
+<section class="py-4">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <div>
+                <h3 class="fw-bold mb-0">Booking Requests</h3>
+                <p class="small text-muted mb-0">Accept, start, and communicate securely via AES-256-GCM encrypted channels.</p>
+            </div>
+            <a th:href="@{/worker/dashboard}" class="btn btn-kc-outline btn-sm">Back to Hub</a>
+        </div>
+
+        <div class="kc-card overflow-hidden">
+            <div th:if="${bookings.isEmpty()}" class="p-5 text-center text-muted">No booking requests yet.</div>
+            <div class="table-responsive" th:if="${!bookings.isEmpty()}">
+                <table class="table kc-table mb-0">
+                    <thead><tr><th>Code</th><th>Customer</th><th>Schedule</th><th>Payout (Full)</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+                    <tbody>
+                    <tr th:each="b : ${bookings}">
+                        <td><span class="font-mono-kc fw-semibold" th:text="${b.bookingCode}">KC-1</span>
+                            <div class="small text-primary font-mono-kc" th:text="${b.encryptionFingerprint}">KC-XXXX</div></td>
+                        <td><div class="fw-semibold" th:text="${b.customerName}">Customer</div>
+                            <div class="small text-muted" th:text="${#strings.abbreviate(b.decryptedDescription, 50)}">Desc</div></td>
+                        <td class="small" th:text="${#temporals.format(b.serviceDate,'dd MMM yyyy')} + ' · ' + ${b.serviceTime} + ' (' + ${b.estimatedHours} + 'h)'">Date</td>
+                        <td class="tabular-nums fw-bold text-success" th:text="'₹' + ${#numbers.formatDecimal(b.workerPayout,1,2)}">₹500</td>
+                        <td><span class="status-pill" th:classappend="'status-' + ${b.status.name()}" th:text="${b.status.label}">Pending</span></td>
+                        <td class="text-end text-nowrap">
+                            <div class="d-inline-flex gap-1">
+                                <form th:if="${b.status.name() == 'PENDING'}" th:action="@{/bookings/{id}/accept(id=${b.id})}" method="post">
+                                    <button type="submit" class="btn btn-success btn-sm">Accept</button>
+                                </form>
+                                <form th:if="${b.status.name() == 'PENDING'}" th:action="@{/bookings/{id}/reject(id=${b.id})}" method="post" data-confirm="Decline this booking?">
+                                    <button type="submit" class="btn btn-outline-danger btn-sm">Reject</button>
+                                </form>
+                                <form th:if="${b.status.name() == 'CONFIRMED'}" th:action="@{/bookings/{id}/start(id=${b.id})}" method="post">
+                                    <button type="submit" class="btn btn-kc-accent btn-sm">Start</button>
+                                </form>
+                                <a th:href="@{/bookings/{id}(id=${b.id})}" class="btn btn-kc-outline btn-sm">Open</a>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div th:replace="~{fragments/layout :: toasts}"></div>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

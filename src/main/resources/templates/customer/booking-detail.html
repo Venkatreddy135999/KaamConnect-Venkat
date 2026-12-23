@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="en">
+<head th:replace="~{fragments/layout :: head('Booking ' + ${booking.bookingCode})}"></head>
+<body class="d-flex flex-column min-vh-100">
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
+<section class="py-4">
+    <div class="container">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+            <div>
+                <div class="d-flex align-items-center gap-2 flex-wrap">
+                    <h3 class="fw-bold mb-0 font-mono-kc" th:text="${booking.bookingCode}">KC-DEMO8421</h3>
+                    <span class="status-pill" th:classappend="'status-' + ${booking.status.name()}" th:text="${booking.status.label}">Confirmed</span>
+                    <span class="badge-e2ee"><i class="bi bi-shield-lock-fill"></i>E2EE · AES-256-GCM</span>
+                </div>
+                <p class="small text-muted mb-0 mt-1">
+                    Created <span th:text="${#temporals.format(booking.createdAt, 'dd MMM yyyy, hh:mm a')}">23 Dec</span>
+                </p>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <!-- Worker Actions -->
+                <form sec:authorize="hasRole('WORKER')" th:if="${booking.status.name() == 'PENDING'}"
+                      th:action="@{/bookings/{id}/accept(id=${booking.id})}" method="post">
+                    <button type="submit" class="btn btn-success btn-sm px-3"><i class="bi bi-check-lg me-1"></i>Accept &amp; Confirm</button>
+                </form>
+                <form sec:authorize="hasRole('WORKER')" th:if="${booking.status.name() == 'PENDING'}"
+                      th:action="@{/bookings/{id}/reject(id=${booking.id})}" method="post" data-confirm="Decline this booking request?">
+                    <button type="submit" class="btn btn-outline-danger btn-sm px-3">Decline</button>
+                </form>
+                <form sec:authorize="hasRole('WORKER')" th:if="${booking.status.name() == 'CONFIRMED' or booking.status.name() == 'ACCEPTED'}"
+                      th:action="@{/bookings/{id}/start(id=${booking.id})}" method="post">
+                    <button type="submit" class="btn btn-kc-accent btn-sm px-3"><i class="bi bi-play-fill me-1"></i>Start Work</button>
+                </form>
+
+                <!-- Customer / Admin Actions -->
+                <form sec:authorize="hasAnyRole('CUSTOMER','ADMIN')" th:if="${booking.status.name() == 'IN_PROGRESS' or booking.status.name() == 'CONFIRMED'}"
+                      th:action="@{/bookings/{id}/complete(id=${booking.id})}" method="post"
+                      data-confirm="Confirm work is completed and release payout to worker?">
+                    <button type="submit" class="btn btn-success btn-sm px-3"><i class="bi bi-check2-all me-1"></i>Confirm Completion</button>
+                </form>
+                <form sec:authorize="hasAnyRole('CUSTOMER','ADMIN')" th:if="${booking.status.name() == 'PENDING' or booking.status.name() == 'CONFIRMED'}"
+                      th:action="@{/bookings/{id}/cancel(id=${booking.id})}" method="post"
+                      data-confirm="Cancel this booking?">
+                    <button type="submit" class="btn btn-outline-danger btn-sm px-3">Cancel</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <!-- Main Column -->
+            <div class="col-lg-8">
+                <!-- Decrypted Job Details -->
+                <div class="kc-card p-4 mb-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="fw-bold mb-0">Job Details</h5>
+                        <span class="small text-success fw-semibold"><i class="bi bi-unlock-fill me-1"></i>Decrypted for authorized participant</span>
+                    </div>
+
+                    <div class="row g-3 small mb-3">
+                        <div class="col-sm-4">
+                            <div class="text-muted">Scheduled Date</div>
+                            <div class="fw-bold" th:text="${#temporals.format(booking.serviceDate, 'dd MMM yyyy')}">25 Dec 2026</div>
+                        </div>
+                        <div class="col-sm-4">
+                            <div class="text-muted">Start Time &amp; Slab</div>
+                            <div class="fw-bold" th:text="${booking.serviceTime} + ' (' + ${booking.estimatedHours} + ' hrs)'">10:00 (2 hrs)</div>
+                        </div>
+                        <div class="col-sm-4">
+                            <div class="text-muted">Payment</div>
+                            <div class="fw-bold"><span th:text="${booking.paymentMethod.label}">UPI</span> · <span th:text="${booking.paymentStatus}">PENDING</span></div>
+                        </div>
+                    </div>
+
+                    <div class="bg-light rounded-3 p-3 mb-3 border">
+                        <div class="small fw-bold text-navy mb-1"><i class="bi bi-geo-alt-fill text-danger me-1"></i>Service Address (E2EE Protected)</div>
+                        <div class="small" th:text="${booking.decryptedAddress}">Address</div>
+                    </div>
+
+                    <div class="bg-light rounded-3 p-3 border">
+                        <div class="small fw-bold text-navy mb-1"><i class="bi bi-card-text text-primary me-1"></i>Work Description (E2EE Protected)</div>
+                        <div class="small" th:text="${booking.decryptedDescription}">Description</div>
+                    </div>
+
+                    <div th:if="${booking.cancellationReason != null}" class="alert alert-secondary small mt-3 mb-0">
+                        <strong>Reason:</strong> <span th:text="${booking.cancellationReason}"></span>
+                    </div>
+                </div>
+
+                <!-- Encrypted Post-Booking Chat -->
+                <div class="kc-card p-4 mb-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="fw-bold mb-0"><i class="bi bi-chat-square-lock-fill text-primary me-2"></i>Encrypted Booking Thread</h5>
+                        <span class="badge bg-dark text-info font-mono-kc" th:text="${booking.encryptionFingerprint}">KC-XXXX-XXXX-XXXX</span>
+                    </div>
+
+                    <div class="d-grid gap-3 mb-3" style="max-height: 360px; overflow-y: auto;">
+                        <div th:each="m : ${messages}" class="d-flex flex-column">
+                            <div class="chat-bubble"
+                                 th:classappend="${m.senderId == currentUser.id} ? 'chat-bubble-mine' : 'chat-bubble-theirs'">
+                                <div class="d-flex justify-content-between gap-3 small mb-1 opacity-75">
+                                    <strong th:text="${m.senderName} + ' (' + ${m.senderRole} + ')'">User</strong>
+                                    <span th:text="${#temporals.format(m.sentAt, 'dd MMM HH:mm')}">10:05</span>
+                                </div>
+                                <div class="small" th:text="${m.content}">Encrypted message text</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <form th:action="@{/bookings/{id}/messages(id=${booking.id})}" method="post" class="input-group">
+                        <input type="text" name="content" class="form-control" placeholder="Send an encrypted message (door code, timing, parts quote)..." required maxlength="1000">
+                        <button type="submit" class="btn btn-kc-primary"><i class="bi bi-send-fill me-1"></i>Send Encrypted</button>
+                    </form>
+                </div>
+
+                <!-- Review Form (Completed bookings only, Customer only, Once) -->
+                <div sec:authorize="hasRole('CUSTOMER')" th:if="${booking.status.name() == 'COMPLETED' and !booking.hasReview}" class="kc-card p-4 mb-4">
+                    <h5 class="fw-bold mb-2">Rate &amp; Review <span th:text="${booking.workerName}">Worker</span></h5>
+                    <form th:action="@{/reviews}" th:object="${reviewRequest}" method="post">
+                        <input type="hidden" th:field="*{bookingId}">
+                        <div class="mb-2">
+                            <div class="star-picker">
+                                <input type="radio" th:field="*{rating}" value="5" id="s5"><label for="s5"><i class="bi bi-star-fill"></i></label>
+                                <input type="radio" th:field="*{rating}" value="4" id="s4"><label for="s4"><i class="bi bi-star-fill"></i></label>
+                                <input type="radio" th:field="*{rating}" value="3" id="s3"><label for="s3"><i class="bi bi-star-fill"></i></label>
+                                <input type="radio" th:field="*{rating}" value="2" id="s2"><label for="s2"><i class="bi bi-star-fill"></i></label>
+                                <input type="radio" th:field="*{rating}" value="1" id="s1"><label for="s1"><i class="bi bi-star-fill"></i></label>
+                            </div>
+                        </div>
+                        <textarea th:field="*{comment}" rows="3" class="form-control mb-3" placeholder="Share how the work quality, punctuality, and pricing went..."></textarea>
+                        <button type="submit" class="btn btn-kc-primary btn-sm">Submit Review</button>
+                    </form>
+                </div>
+
+                <div th:if="${booking.hasReview}" class="alert alert-success small">
+                    <i class="bi bi-check-circle-fill me-1"></i>Review submitted for this booking. Thank you for helping the community!
+                </div>
+            </div>
+
+            <!-- Right Rail: E2EE Verification + Participants + Pricing -->
+            <div class="col-lg-4">
+                <!-- E2EE Security Card -->
+                <div class="e2ee-panel mb-4">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="fw-bold text-white"><i class="bi bi-shield-lock-fill text-info me-2"></i>E2EE Safety Code</span>
+                        <span class="badge bg-info text-dark">AES-256-GCM</span>
+                    </div>
+                    <div class="d-flex align-items-center justify-content-between bg-white bg-opacity-10 rounded-3 px-3 py-2 mb-2">
+                        <code id="e2eeFingerprint" class="bg-transparent text-white fw-bold fs-6 p-0" th:text="${booking.encryptionFingerprint}">KC-0000-0000-0000</code>
+                        <button type="button" id="copyFingerprintBtn" class="btn btn-sm btn-outline-light py-0 px-2">
+                            <i class="bi bi-clipboard me-1"></i>Copy
+                        </button>
+                    </div>
+                    <div class="small opacity-75 mb-2">
+                        Stored ciphertext sample:<br>
+                        <code class="d-inline-block mt-1 text-truncate w-100" th:text="${booking.rawAddressEnvelopePreview}">enc:v1:...</code>
+                    </div>
+                    <button type="button" id="verifyEnvelopeBtn"
+                            class="btn btn-sm btn-info w-100 fw-semibold"
+                            th:attr="data-booking-code=${booking.bookingCode},data-fingerprint=${booking.encryptionFingerprint}">
+                        <i class="bi bi-patch-check me-1"></i>Verify Channel Integrity
+                    </button>
+                    <div id="verifyEnvelopeResult" class="small mt-2 d-none text-light"></div>
+                </div>
+
+                <!-- Price Breakdown -->
+                <div class="kc-card p-4 mb-4">
+                    <h6 class="fw-bold mb-3">Payment Summary</h6>
+                    <div class="d-grid gap-2 small tabular-nums">
+                        <div class="d-flex justify-content-between">
+                            <span class="text-muted">Rate × Hours</span>
+                            <span th:text="'₹' + ${#numbers.formatDecimal(booking.hourlyRate,0,0)} + ' × ' + ${booking.estimatedHours}">₹250 × 2</span>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <span class="text-muted">Subtotal</span>
+                            <span th:text="'₹' + ${#numbers.formatDecimal(booking.subtotalAmount,1,2)}">₹500.00</span>
+                        </div>
+                        <div th:if="${booking.firstUserDiscountApplied}" class="d-flex justify-content-between text-success fw-semibold">
+                            <span>30% First-User Offer</span>
+                            <span th:text="'− ₹' + ${#numbers.formatDecimal(booking.discountAmount,1,2)}">− ₹150.00</span>
+                        </div>
+                        <div class="d-flex justify-content-between border-top pt-2 fw-bold fs-6">
+                            <span>Customer Total</span>
+                            <span class="text-primary" th:text="'₹' + ${#numbers.formatDecimal(booking.totalAmount,1,2)}">₹350.00</span>
+                        </div>
+                        <div class="d-flex justify-content-between text-muted pt-1">
+                            <span>Worker Payout (Full Rate)</span>
+                            <span class="fw-semibold text-success" th:text="'₹' + ${#numbers.formatDecimal(booking.workerPayout,1,2)}">₹500.00</span>
+                        </div>
+                        <div class="text-muted pt-1" style="font-size:0.76rem;">
+                            Ref: <span class="font-mono-kc" th:text="${booking.transactionReference}">KC-TXN-XXXX</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Participants -->
+                <div class="kc-card p-4 mb-4 small">
+                    <h6 class="fw-bold mb-3">Participants</h6>
+                    <div class="mb-2">
+                        <div class="text-muted">Customer</div>
+                        <div class="fw-bold" th:text="${booking.customerName}">Priya Nair</div>
+                        <div class="text-muted" th:text="${booking.customerPhone}">9845011223</div>
+                    </div>
+                    <div class="border-top pt-2">
+                        <div class="text-muted">Assigned Worker</div>
+                        <div class="fw-bold" th:text="${booking.workerName}">Ramesh Sharma</div>
+                        <div class="text-primary fw-semibold" th:text="${booking.workerCategory} + ' · ' + ${booking.workerLocation}">Plumber</div>
+                        <div class="text-muted" th:text="${booking.workerPhone}">9845123456</div>
+                    </div>
+                </div>
+
+                <!-- Raise Complaint -->
+                <div sec:authorize="hasRole('CUSTOMER')" class="kc-card p-3">
+                    <button class="btn btn-link btn-sm text-danger text-decoration-none p-0 fw-semibold"
+                            type="button" data-bs-toggle="collapse" data-bs-target="#complaintCollapse">
+                        <i class="bi bi-flag me-1"></i>Report an issue / Complaint
+                    </button>
+                    <div class="collapse mt-2" id="complaintCollapse">
+                        <form th:action="@{/bookings/{id}/complaints(id=${booking.id})}" th:object="${complaintRequest}" method="post">
+                            <textarea th:field="*{description}" rows="2" class="form-control form-control-sm mb-2" placeholder="Describe the issue..."></textarea>
+                            <button type="submit" class="btn btn-danger btn-sm">Submit Complaint</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div th:replace="~{fragments/layout :: toasts}"></div>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:src="@{/js/e2ee-verify.js}"></script>
+</body>
+</html>

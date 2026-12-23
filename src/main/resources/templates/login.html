@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head('Log In')}"></head>
+<body class="d-flex flex-column min-vh-100">
+
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
+<section class="py-5">
+    <div class="container">
+        <div class="kc-card auth-shell overflow-hidden">
+            <div class="row g-0">
+                <div class="col-lg-5 auth-side d-flex flex-column justify-content-between">
+                    <div>
+                        <h3 class="text-white fw-bold mb-3">Welcome back to KaamConnect</h3>
+                        <p class="text-light opacity-85 small mb-4">Manage bookings, track work progress, chat inside AES-256-GCM encrypted channels, and monitor earnings &amp; milestone incentives.</p>
+                    </div>
+                    <div class="small bg-white bg-opacity-10 rounded-3 p-3 border border-white border-opacity-20">
+                        <div class="fw-bold mb-2 text-warning"><i class="bi bi-lightning-fill me-1"></i>Quick Demo Logins</div>
+                        <div class="d-grid gap-2">
+                            <button type="button" class="btn btn-sm btn-light text-start" data-demo-email="arjun@demo.in" data-demo-password="Customer@123">
+                                <strong>Customer (30% OFF Eligible):</strong><br><span class="text-muted">arjun@demo.in</span>
+                            </button>
+                            <button type="button" class="btn btn-sm btn-light text-start" data-demo-email="ramesh@demo.in" data-demo-password="Worker@123">
+                                <strong>Worker (Plumber · Incentive Track):</strong><br><span class="text-muted">ramesh@demo.in</span>
+                            </button>
+                            <button type="button" class="btn btn-sm btn-light text-start" data-demo-email="admin@kaamconnect.in" data-demo-password="Admin@123">
+                                <strong>Admin Panel:</strong><br><span class="text-muted">admin@kaamconnect.in</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-7 p-4 p-lg-5 bg-white">
+                    <h4 class="fw-bold mb-1">Sign In</h4>
+                    <p class="text-muted small mb-4">Use your registered email address and password.</p>
+
+                    <div th:if="${param.error}" class="alert alert-danger py-2 small">
+                        <i class="bi bi-exclamation-circle me-1"></i>Invalid email or password, or account has been suspended.
+                    </div>
+                    <div th:if="${param.logout}" class="alert alert-info py-2 small">
+                        <i class="bi bi-check-circle me-1"></i>You have been signed out safely.
+                    </div>
+
+                    <form th:action="@{/login}" method="post" class="d-grid gap-3">
+                        <div>
+                            <label for="loginEmail" class="form-label fw-semibold small">Email Address</label>
+                            <input type="email" id="loginEmail" name="email" class="form-control form-control-lg" placeholder="you@example.com" required>
+                        </div>
+                        <div>
+                            <label for="loginPassword" class="form-label fw-semibold small">Password</label>
+                            <input type="password" id="loginPassword" name="password" class="form-control form-control-lg" placeholder="••••••••" required>
+                        </div>
+                        <button type="submit" class="btn btn-kc-primary btn-lg mt-1">Sign In</button>
+                    </form>
+
+                    <div class="text-center mt-4 small text-muted">
+                        New to KaamConnect?
+                        <a th:href="@{/register}" class="fw-semibold text-primary text-decoration-none">Create a customer account</a>
+                        or
+                        <a th:href="@{/register(role='worker')}" class="fw-semibold text-warning text-decoration-none">register as a worker</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div th:replace="~{fragments/layout :: toasts}"></div>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

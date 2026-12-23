@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="en">
+<head th:replace="~{fragments/layout :: head(${worker.user.fullName})}"></head>
+<body class="d-flex flex-column min-vh-100">
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
+<section class="py-4">
+    <div class="container">
+        <a th:href="@{/workers}" class="small text-decoration-none text-muted mb-3 d-inline-block">
+            <i class="bi bi-arrow-left me-1"></i>Back to all workers
+        </a>
+
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="kc-card p-4 mb-4">
+                    <div class="d-flex flex-wrap align-items-center gap-4 mb-3">
+                        <img th:src="${worker.profileImage}" alt="Photo" class="worker-avatar-lg">
+                        <div class="flex-grow-1">
+                            <div class="d-flex align-items-center gap-2 flex-wrap mb-1">
+                                <h3 class="fw-bold mb-0" th:text="${worker.user.fullName}">Ramesh Sharma</h3>
+                                <span class="badge-verified" th:if="${worker.verified}"><i class="bi bi-patch-check-fill me-1"></i>Verified Pro</span>
+                            </div>
+                            <div class="text-primary fw-semibold mb-1" th:text="${worker.category.categoryName}">Plumber</div>
+                            <div class="small text-muted d-flex flex-wrap gap-3">
+                                <span><i class="bi bi-geo-alt me-1"></i><span th:text="${worker.location}">Bengaluru</span></span>
+                                <span><i class="bi bi-briefcase me-1"></i><span th:text="${worker.experience} + ' years experience'">9 years</span></span>
+                                <span><i class="bi bi-check2-circle me-1"></i><span th:text="${worker.completedJobsCount} + ' jobs completed'">5 jobs</span></span>
+                                <span><i class="bi bi-star-fill rating-star me-1"></i><strong th:text="${#numbers.formatDecimal(worker.avgRating,1,1)}">4.9</strong> (<span th:text="${worker.reviewCount}">12</span> reviews)</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h6 class="fw-bold mt-3 mb-2">About</h6>
+                    <p class="text-muted small mb-3" th:text="${worker.description}">Description</p>
+
+                    <h6 class="fw-bold mb-2">Skills &amp; Specialties</h6>
+                    <div class="mb-3">
+                        <span class="skill-chip" th:each="sk : ${worker.skills}" th:text="${sk.skillName}">Skill</span>
+                    </div>
+
+                    <div class="bg-light rounded-3 p-3 small border">
+                        <strong>Standard Billing Method:</strong>
+                        <span class="text-muted" th:text="${worker.billingNote ?: worker.category.billingMethod}"></span>
+                    </div>
+                </div>
+
+                <!-- Upcoming Availability Slots -->
+                <div class="kc-card p-4 mb-4" th:if="${!slots.isEmpty()}">
+                    <h6 class="fw-bold mb-3"><i class="bi bi-calendar-check me-2 text-primary"></i>Upcoming Open Slots</h6>
+                    <div class="d-flex flex-wrap gap-2">
+                        <span th:each="s : ${slots}" class="badge bg-primary-subtle text-primary px-3 py-2 fw-semibold">
+                            <span th:text="${#temporals.format(s.availableDate, 'dd MMM')}">25 Dec</span> ·
+                            <span th:text="${s.startTime} + '–' + ${s.endTime}">09:00–17:00</span>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Reviews -->
+                <div class="kc-card p-4">
+                    <h5 class="fw-bold mb-3">Customer Reviews (<span th:text="${reviews.size()}">0</span>)</h5>
+                    <div th:if="${reviews.isEmpty()}" class="text-muted small py-3">No written reviews yet. Be the first to review after booking!</div>
+                    <div class="d-grid gap-3">
+                        <div th:each="r : ${reviews}" class="border-bottom pb-3">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <strong class="small" th:text="${r.customer.fullName}">Priya Nair</strong>
+                                <span class="small rating-star fw-bold">
+                                    <i class="bi bi-star-fill" th:each="i : ${#numbers.sequence(1, r.rating)}"></i>
+                                </span>
+                            </div>
+                            <p class="small text-muted mb-1" th:text="${r.comment}">Great work!</p>
+                            <div class="text-muted" style="font-size:0.75rem;" th:text="${#temporals.format(r.createdAt, 'dd MMM yyyy')}">20 Dec 2026</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Booking Summary Card -->
+            <div class="col-lg-4">
+                <div class="kc-card p-4 sticky-top" style="top: 86px;">
+                    <div class="d-flex justify-content-between align-items-baseline mb-2">
+                        <div>
+                            <span class="fs-3 fw-bold text-dark tabular-nums" th:text="'₹' + ${#numbers.formatDecimal(worker.price,0,0)}">₹250</span>
+                            <span class="text-muted small">/ hour</span>
+                        </div>
+                        <span class="badge" th:classappend="${worker.available} ? 'bg-success-subtle text-success' : 'bg-secondary-subtle text-secondary'"
+                              th:text="${worker.available} ? 'Available Now' : 'Busy'">Available</span>
+                    </div>
+
+                    <p class="small text-muted mb-3">
+                        Benchmark range: ₹<span th:text="${#numbers.formatDecimal(worker.category.minHourlyRate,0,0)}">200</span>–₹<span th:text="${#numbers.formatDecimal(worker.category.maxHourlyRate,0,0)}">400</span>/hr
+                        <span th:if="${worker.category.minBookingHours > 1}" th:text="' · Min ' + ${worker.category.minBookingHours} + ' hr slab'"></span>
+                    </p>
+
+                    <div th:if="${firstUserEligible != null and firstUserEligible}" class="alert alert-warning py-2 px-3 small fw-semibold mb-3">
+                        <i class="bi bi-gift-fill me-1"></i>30% OFF applied automatically on your first booking!
+                    </div>
+
+                    <div class="d-grid gap-2 mb-3">
+                        <a sec:authorize="hasRole('CUSTOMER')" th:href="@{/bookings/new/{id}(id=${worker.id})}" class="btn btn-kc-accent btn-lg">
+                            <i class="bi bi-calendar-plus me-2"></i>Book This Worker
+                        </a>
+                        <a sec:authorize="isAnonymous()" th:href="@{/login}" class="btn btn-kc-accent btn-lg">
+                            Sign In to Book
+                        </a>
+                        <div sec:authorize="hasAnyRole('WORKER','ADMIN')" class="alert alert-info small py-2 mb-0">
+                            Switch to a customer account to submit a booking.
+                        </div>
+                    </div>
+
+                    <ul class="list-unstyled small text-muted d-grid gap-2 mb-0 border-top pt-3">
+                        <li><i class="bi bi-shield-lock-fill text-primary me-2"></i>AES-256-GCM E2EE protects your address &amp; chat after booking</li>
+                        <li><i class="bi bi-calendar-x text-primary me-2"></i>Cancel anytime before work starts</li>
+                        <li><i class="bi bi-award-fill text-warning me-2"></i>100% fair payout reaches the worker</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div th:replace="~{fragments/layout :: toasts}"></div>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

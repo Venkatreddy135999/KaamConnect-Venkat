@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head('Customer Dashboard')}"></head>
+<body class="d-flex flex-column min-vh-100">
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
+<section class="py-4">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-3">
+                <div class="kc-card p-3">
+                    <div class="fw-bold mb-1" th:text="${currentUser.fullName}">Customer</div>
+                    <div class="small text-muted mb-3" th:text="${currentUser.email}">email</div>
+                    <nav class="dash-nav">
+                        <a th:href="@{/customer/dashboard}" class="active"><i class="bi bi-grid"></i>Dashboard</a>
+                        <a th:href="@{/workers}"><i class="bi bi-search"></i>Find Workers</a>
+                        <a th:href="@{/customer/bookings}"><i class="bi bi-calendar-check"></i>My Bookings</a>
+                        <a th:href="@{/customer/profile}"><i class="bi bi-person-gear"></i>My Profile</a>
+                        <a th:href="@{/notifications}"><i class="bi bi-bell"></i>Notifications</a>
+                    </nav>
+                </div>
+            </div>
+
+            <div class="col-lg-9">
+                <div th:if="${firstUserEligible}" class="alert alert-warning d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+                    <div>
+                        <i class="bi bi-gift-fill me-2"></i><strong>Welcome Offer Active!</strong>
+                        Get <strong>30% OFF</strong> your first worker booking — applied automatically.
+                    </div>
+                    <a th:href="@{/workers}" class="btn btn-kc-accent btn-sm">Book Your First Pro</a>
+                </div>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-6 col-md-3">
+                        <div class="kc-stat-card">
+                            <div class="small text-muted">Total Bookings</div>
+                            <div class="fs-3 fw-bold tabular-nums" th:text="${bookings.size()}">0</div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="kc-stat-card">
+                            <div class="small text-muted">Upcoming</div>
+                            <div class="fs-3 fw-bold text-primary tabular-nums" th:text="${upcomingCount}">0</div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="kc-stat-card">
+                            <div class="small text-muted">Completed</div>
+                            <div class="fs-3 fw-bold text-success tabular-nums" th:text="${completedCount}">0</div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="kc-stat-card">
+                            <div class="small text-muted">Cancelled</div>
+                            <div class="fs-3 fw-bold text-secondary tabular-nums" th:text="${cancelledCount}">0</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="kc-card overflow-hidden mb-4">
+                    <div class="d-flex justify-content-between align-items-center p-3 border-bottom">
+                        <h6 class="fw-bold mb-0">Recent Bookings</h6>
+                        <a th:href="@{/customer/bookings}" class="small text-primary text-decoration-none fw-semibold">View all</a>
+                    </div>
+                    <div th:if="${bookings.isEmpty()}" class="p-4 text-center text-muted small">
+                        You haven't booked a worker yet. <a th:href="@{/workers}">Find a verified pro now!</a>
+                    </div>
+                    <div class="table-responsive" th:if="${!bookings.isEmpty()}">
+                        <table class="table kc-table mb-0">
+                            <thead>
+                            <tr><th>Code</th><th>Worker</th><th>Schedule</th><th>Total</th><th>Status</th><th class="text-end">Action</th></tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="b, iter : ${bookings}" th:if="${iter.index < 6}">
+                                <td><span class="font-mono-kc fw-semibold" th:text="${b.bookingCode}">KC-1</span>
+                                    <i class="bi bi-shield-lock-fill text-primary ms-1" title="AES-256-GCM Encrypted"></i></td>
+                                <td><div class="fw-semibold" th:text="${b.workerName}">Worker</div>
+                                    <div class="small text-muted" th:text="${b.workerCategory}">Plumber</div></td>
+                                <td class="small" th:text="${#temporals.format(b.serviceDate,'dd MMM')} + ' · ' + ${b.serviceTime}">25 Dec</td>
+                                <td class="tabular-nums fw-semibold" th:text="'₹' + ${#numbers.formatDecimal(b.totalAmount,1,2)}">₹350.00</td>
+                                <td><span class="status-pill" th:classappend="'status-' + ${b.status.name()}" th:text="${b.status.label}">Confirmed</span></td>
+                                <td class="text-end"><a th:href="@{/bookings/{id}(id=${b.id})}" class="btn btn-kc-outline btn-sm">Open</a></td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="kc-card p-4" th:if="${!reviews.isEmpty()}">
+                    <h6 class="fw-bold mb-3">My Reviews</h6>
+                    <div class="d-grid gap-2">
+                        <div th:each="r : ${reviews}" class="border-bottom pb-2 small">
+                            <strong th:text="${r.worker.user.fullName}">Worker</strong>
+                            <span class="rating-star ms-2"><i class="bi bi-star-fill" th:each="i : ${#numbers.sequence(1, r.rating)}"></i></span>
+                            <div class="text-muted" th:text="${r.comment}">Comment</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div th:replace="~{fragments/layout :: toasts}"></div>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

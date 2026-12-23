@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head('Manage Bookings & Payments')}"></head>
+<body class="d-flex flex-column min-vh-100">
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
+<section class="py-4">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h3 class="fw-bold mb-0">Manage Bookings &amp; Payments</h3>
+            <a th:href="@{/admin/dashboard}" class="btn btn-kc-outline btn-sm">Back to Admin</a>
+        </div>
+
+        <div class="kc-card overflow-hidden mb-4">
+            <div class="p-3 border-bottom fw-bold">All Bookings</div>
+            <div class="table-responsive">
+                <table class="table kc-table mb-0">
+                    <thead><tr><th>Code</th><th>Customer</th><th>Worker</th><th>Schedule</th><th>Total / Offer</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+                    <tbody>
+                    <tr th:each="b : ${bookings.content}">
+                        <td class="font-mono-kc small fw-semibold" th:text="${b.bookingCode}">KC-1</td>
+                        <td class="small" th:text="${b.customer.fullName}">Customer</td>
+                        <td class="small" th:text="${b.worker.user.fullName}">Worker</td>
+                        <td class="small" th:text="${#temporals.format(b.serviceDate,'dd MMM yyyy')} + ' ' + ${b.serviceTime}">Date</td>
+                        <td class="small tabular-nums">
+                            <strong th:text="'₹' + ${#numbers.formatDecimal(b.totalAmount,1,2)}">₹350</strong>
+                            <span th:if="${b.firstUserDiscountApplied}" class="badge bg-success-subtle text-success ms-1">30% off</span>
+                        </td>
+                        <td><span class="status-pill" th:classappend="'status-' + ${b.status.name()}" th:text="${b.status.label}">Status</span></td>
+                        <td class="text-end text-nowrap">
+                            <form th:if="${b.status.name() == 'CONFIRMED' or b.status.name() == 'IN_PROGRESS'}"
+                                  th:action="@{/admin/bookings/{id}/complete(id=${b.id})}" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-success btn-sm">Complete</button>
+                            </form>
+                            <a th:href="@{/bookings/{id}(id=${b.id})}" class="btn btn-kc-outline btn-sm ms-1">Inspect</a>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="kc-card overflow-hidden">
+            <div class="p-3 border-bottom fw-bold">Payment Transactions</div>
+            <div class="table-responsive">
+                <table class="table kc-table mb-0">
+                    <thead><tr><th>Reference</th><th>Booking</th><th>Method</th><th>Amount</th><th>Status</th></tr></thead>
+                    <tbody>
+                    <tr th:each="p : ${payments}">
+                        <td class="font-mono-kc small" th:text="${p.transactionReference}">KC-TXN-1</td>
+                        <td class="font-mono-kc small" th:text="${p.booking.bookingCode}">KC-1</td>
+                        <td class="small" th:text="${p.paymentMethod.label}">UPI</td>
+                        <td class="tabular-nums small fw-bold" th:text="'₹' + ${#numbers.formatDecimal(p.amount,1,2)}">₹350</td>
+                        <td><span class="badge" th:classappend="${p.paymentStatus.name() == 'PAID'} ? 'bg-success-subtle text-success' : 'bg-secondary-subtle text-secondary'"
+                                  th:text="${p.paymentStatus}">PAID</span></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div th:replace="~{fragments/layout :: toasts}"></div>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

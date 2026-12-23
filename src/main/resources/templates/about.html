@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head('About KaamConnect')}"></head>
+<body class="d-flex flex-column min-vh-100">
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
+<section class="py-5">
+    <div class="container" style="max-width: 920px;">
+        <h1 class="fw-bold mb-2">About KaamConnect</h1>
+        <p class="lead text-muted mb-4">Every Work. The Right Worker. Built to connect households and small businesses directly with verified skilled and unskilled workers at fair, transparent rates.</p>
+
+        <div class="row g-4 mb-4">
+            <div class="col-md-4">
+                <div class="kc-card p-4 h-100">
+                    <span class="kc-stat-icon icon-blue mb-3"><i class="bi bi-shield-lock-fill"></i></span>
+                    <h5 class="fw-bold">Privacy by Default</h5>
+                    <p class="small text-muted mb-0">Once a booking is placed, sensitive details (home address, task description, and messages) are encrypted using per-booking HKDF-SHA256 derived AES-256-GCM keys with GCM tamper checks.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="kc-card p-4 h-100">
+                    <span class="kc-stat-icon icon-orange mb-3"><i class="bi bi-percent"></i></span>
+                    <h5 class="fw-bold">30% Welcome Offer</h5>
+                    <p class="small text-muted mb-0">Every new customer receives 30% off their first booking automatically. Importantly, workers still earn their full agreed hourly payout — the platform absorbs the welcome offer.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="kc-card p-4 h-100">
+                    <span class="kc-stat-icon icon-green mb-3"><i class="bi bi-trophy-fill"></i></span>
+                    <h5 class="fw-bold">5-Job Worker Bonus</h5>
+                    <p class="small text-muted mb-0">Consistency pays. After every 5 completed bookings, workers automatically unlock a ₹500 incentive bonus credited directly to their KaamConnect earnings ledger.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="kc-card p-4">
+            <h5 class="fw-bold mb-2">Technology Architecture</h5>
+            <p class="small text-muted mb-0">KaamConnect is engineered in Java 21, Spring Boot 3, Spring MVC, Spring Security 6 (BCrypt + RBAC + CSRF), Spring Data JPA / Hibernate, Thymeleaf, Bootstrap 5, and MySQL 8 — containerized with Docker for reliable cloud deployment on Render.</p>
+        </div>
+    </div>
+</section>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

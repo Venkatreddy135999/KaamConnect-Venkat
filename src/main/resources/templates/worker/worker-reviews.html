@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head('Ratings & Reviews')}"></head>
+<body class="d-flex flex-column min-vh-100">
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
+<section class="py-4">
+    <div class="container" style="max-width: 820px;">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <div>
+                <h3 class="fw-bold mb-0">Ratings &amp; Customer Reviews</h3>
+                <p class="small text-muted mb-0">Average rating:
+                    <strong class="text-dark"><i class="bi bi-star-fill rating-star"></i> <span th:text="${#numbers.formatDecimal(worker.avgRating,1,1)}">4.9</span></strong>
+                    (<span th:text="${worker.reviewCount}">0</span> reviews)
+                </p>
+            </div>
+            <a th:href="@{/worker/dashboard}" class="btn btn-kc-outline btn-sm">Back to Hub</a>
+        </div>
+
+        <div class="kc-card p-4">
+            <div th:if="${reviews.isEmpty()}" class="text-center text-muted py-4 small">No customer reviews yet.</div>
+            <div class="d-grid gap-3">
+                <div th:each="r : ${reviews}" class="border-bottom pb-3">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <div>
+                            <strong th:text="${r.customer.fullName}">Customer</strong>
+                            <span class="font-mono-kc small text-muted ms-2" th:text="${r.booking.bookingCode}">KC-1</span>
+                        </div>
+                        <span class="rating-star"><i class="bi bi-star-fill" th:each="i : ${#numbers.sequence(1, r.rating)}"></i></span>
+                    </div>
+                    <p class="small text-muted mb-1" th:text="${r.comment}">Great work</p>
+                    <div class="text-muted" style="font-size:0.75rem;" th:text="${#temporals.format(r.createdAt,'dd MMM yyyy')}">Date</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

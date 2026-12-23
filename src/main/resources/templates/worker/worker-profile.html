@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head('Worker Profile & Availability')}"></head>
+<body class="d-flex flex-column min-vh-100">
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
+<section class="py-4">
+    <div class="container" style="max-width: 960px;">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h3 class="fw-bold mb-0">Worker Profile &amp; Availability</h3>
+            <a th:href="@{/worker/dashboard}" class="btn btn-kc-outline btn-sm">Back to Hub</a>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="kc-card p-4">
+                    <form th:action="@{/worker/profile}" th:object="${profileForm}" method="post" enctype="multipart/form-data" class="d-grid gap-3">
+                        <div class="d-flex align-items-center gap-3 pb-3 border-bottom">
+                            <img th:src="${worker.profileImage}" alt="Avatar" class="worker-avatar-lg">
+                            <div>
+                                <label class="form-label small fw-semibold mb-1">Upload Profile Photo (JPG/PNG/WebP, max 2 MB)</label>
+                                <input type="file" name="photo" accept="image/jpeg,image/png,image/webp" class="form-control form-control-sm">
+                            </div>
+                        </div>
+
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Profession Category</label>
+                                <select th:field="*{categoryId}" class="form-select">
+                                    <option th:each="c : ${categories}" th:value="${c.id}"
+                                            th:text="${c.categoryName} + ' (₹' + ${#numbers.formatDecimal(c.minHourlyRate,0,0)} + '–₹' + ${#numbers.formatDecimal(c.maxHourlyRate,0,0)} + '/hr)'"></option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label small fw-semibold">Experience (yrs)</label>
+                                <input type="number" th:field="*{experience}" class="form-control" min="0" max="60">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label small fw-semibold">Hourly Rate (₹)</label>
+                                <input type="number" th:field="*{price}" class="form-control" min="50" max="5000" step="10">
+                            </div>
+                        </div>
+
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Service Location (City / Area)</label>
+                                <input type="text" th:field="*{location}" class="form-control">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Billing Method Note</label>
+                                <input type="text" th:field="*{billingNote}" class="form-control" placeholder="e.g. Per visit or ₹250/hr">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="form-label small fw-semibold">Skills (comma-separated)</label>
+                            <input type="text" th:field="*{skillsCsv}" class="form-control" placeholder="Wiring, MCB Panels, Ceiling Fans">
+                        </div>
+
+                        <div>
+                            <label class="form-label small fw-semibold">Work Summary / Description</label>
+                            <textarea th:field="*{description}" rows="3" class="form-control"></textarea>
+                            <div class="text-danger small mt-1" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></div>
+                        </div>
+
+                        <div class="form-check">
+                            <input type="checkbox" th:field="*{available}" class="form-check-input" id="availCheck">
+                            <label class="form-check-label small fw-semibold" for="availCheck">Accepting new bookings</label>
+                        </div>
+
+                        <div>
+                            <button type="submit" class="btn btn-kc-primary px-4">Save Profile</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="kc-card p-4">
+                    <h6 class="fw-bold mb-3"><i class="bi bi-calendar-plus me-2 text-primary"></i>Manage Open Slots</h6>
+                    <form th:action="@{/worker/availability/add}" th:object="${availabilityForm}" method="post" class="d-grid gap-2 mb-3">
+                        <input type="date" th:field="*{availableDate}" class="form-control form-control-sm" required>
+                        <div class="row g-2">
+                            <div class="col-6"><input type="time" th:field="*{startTime}" class="form-control form-control-sm" required></div>
+                            <div class="col-6"><input type="time" th:field="*{endTime}" class="form-control form-control-sm" required></div>
+                        </div>
+                        <button type="submit" class="btn btn-kc-accent btn-sm">Add Slot</button>
+                    </form>
+
+                    <div th:if="${slots.isEmpty()}" class="small text-muted">No specific date slots added yet.</div>
+                    <div class="d-grid gap-2">
+                        <div th:each="s : ${slots}" class="d-flex justify-content-between align-items-center bg-light rounded-2 px-2 py-1 small">
+                            <span><strong th:text="${#temporals.format(s.availableDate,'dd MMM')}">25 Dec</strong> · <span th:text="${s.startTime} + '–' + ${s.endTime}">9–17</span></span>
+                            <form th:action="@{/worker/availability/{id}/delete(id=${s.id})}" method="post">
+                                <button type="submit" class="btn btn-link btn-sm text-danger p-0"><i class="bi bi-x-lg"></i></button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div th:replace="~{fragments/layout :: toasts}"></div>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

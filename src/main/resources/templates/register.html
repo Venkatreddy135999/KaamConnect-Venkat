@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head('Create Account')}"></head>
+<body class="d-flex flex-column min-vh-100">
+
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
+<section class="py-5">
+    <div class="container" style="max-width: 780px;">
+        <div class="kc-card p-4 p-lg-5">
+            <div class="text-center mb-4">
+                <h2 class="fw-bold mb-1">Create Your KaamConnect Account</h2>
+                <p class="text-muted small mb-0">Customers get <strong>30% OFF</strong> their first booking. Workers unlock <strong>₹500 bonus</strong> every 5 completed jobs.</p>
+            </div>
+
+            <form th:action="@{/register}" th:object="${registerRequest}" method="post">
+                <!-- Role selector -->
+                <div class="row g-3 mb-4">
+                    <div class="col-6">
+                        <input type="radio" class="btn-check" th:field="*{role}" value="CUSTOMER" id="roleCustomer">
+                        <label class="btn btn-outline-primary w-100 py-3 text-start" for="roleCustomer">
+                            <div class="fw-bold"><i class="bi bi-person-fill me-1"></i>I need a Worker</div>
+                            <div class="small opacity-75">Book pros · 30% off first job</div>
+                        </label>
+                    </div>
+                    <div class="col-6">
+                        <input type="radio" class="btn-check" th:field="*{role}" value="WORKER" id="roleWorker">
+                        <label class="btn btn-outline-warning w-100 py-3 text-start text-dark" for="roleWorker">
+                            <div class="fw-bold"><i class="bi bi-tools me-1"></i>I am a Worker</div>
+                            <div class="small opacity-75">Get jobs · ₹500 per 5 works</div>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Full Name</label>
+                        <input type="text" th:field="*{fullName}" class="form-control" placeholder="e.g. Rohan Kulkarni">
+                        <div class="text-danger small mt-1" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Email Address</label>
+                        <input type="email" th:field="*{email}" class="form-control" placeholder="rohan@example.com">
+                        <div class="text-danger small mt-1" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Mobile Number (10-digit)</label>
+                        <input type="text" th:field="*{phone}" class="form-control" placeholder="9876543210">
+                        <div class="text-danger small mt-1" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">City</label>
+                        <input type="text" th:field="*{city}" class="form-control" placeholder="Bengaluru / Hyderabad / Pune">
+                        <div class="text-danger small mt-1" th:if="${#fields.hasErrors('city')}" th:errors="*{city}"></div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Password (min 8 chars)</label>
+                        <input type="password" th:field="*{password}" class="form-control" placeholder="••••••••">
+                        <div class="text-danger small mt-1" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Confirm Password</label>
+                        <input type="password" th:field="*{confirmPassword}" class="form-control" placeholder="••••••••">
+                        <div class="text-danger small mt-1" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}"></div>
+                    </div>
+                </div>
+
+                <!-- Optional Worker Onboarding Details -->
+                <div id="worker-onboarding-fields" class="mt-4 pt-4 border-top d-none">
+                    <h6 class="fw-bold mb-3 text-primary"><i class="bi bi-briefcase-fill me-2"></i>Worker Profile Quick Setup</h6>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Profession / Category</label>
+                            <select th:field="*{categoryId}" class="form-select">
+                                <option th:each="c : ${categories}" th:value="${c.id}"
+                                        th:text="${c.categoryName} + ' (₹' + ${#numbers.formatDecimal(c.minHourlyRate,0,0)} + '–₹' + ${#numbers.formatDecimal(c.maxHourlyRate,0,0)} + '/hr)'">
+                                </option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small fw-semibold">Experience (yrs)</label>
+                            <input type="number" th:field="*{experience}" class="form-control" min="0" max="50" placeholder="3">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small fw-semibold">Hourly Rate (₹)</label>
+                            <input type="number" th:field="*{hourlyRate}" class="form-control" min="50" max="5000" step="10" placeholder="250">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small fw-semibold">Key Skills (comma-separated)</label>
+                            <input type="text" th:field="*{skillsCsv}" class="form-control" placeholder="e.g. Leak Fixing, Pipe Fitting, Bathroom Repair">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small fw-semibold">Short Bio</label>
+                            <textarea th:field="*{bio}" class="form-control" rows="2" placeholder="Describe your work experience and service areas..."></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-grid mt-4">
+                    <button type="submit" class="btn btn-kc-primary btn-lg">Create Account</button>
+                </div>
+
+                <p class="text-center small text-muted mt-3 mb-0">
+                    Already registered? <a th:href="@{/login}" class="fw-semibold text-primary text-decoration-none">Sign in here</a>
+                </p>
+            </form>
+        </div>
+    </div>
+</section>
+
+<div th:replace="~{fragments/layout :: toasts}"></div>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

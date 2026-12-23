@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head('Worker Dashboard')}"></head>
+<body class="d-flex flex-column min-vh-100">
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
+<section class="py-4">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-3">
+                <div class="kc-card p-3">
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <img th:src="${worker.profileImage}" alt="Avatar" class="worker-avatar" style="width:48px;height:48px;">
+                        <div class="min-w-0">
+                            <div class="fw-bold text-truncate" th:text="${worker.user.fullName}">Worker</div>
+                            <div class="small text-primary" th:text="${worker.category.categoryName}">Plumber</div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <span th:if="${worker.verified}" class="badge-verified"><i class="bi bi-patch-check-fill me-1"></i>Verified</span>
+                        <span th:if="${!worker.verified}" class="badge bg-warning-subtle text-warning-emphasis">Pending Verification</span>
+                    </div>
+                    <form th:action="@{/worker/availability/toggle}" method="post" class="mb-3">
+                        <button type="submit" class="btn btn-sm w-100"
+                                th:classappend="${worker.available} ? 'btn-success' : 'btn-outline-secondary'">
+                            <i class="bi" th:classappend="${worker.available} ? 'bi-toggle-on' : 'bi-toggle-off'"></i>
+                            <span class="ms-1" th:text="${worker.available} ? 'Online · Accepting Jobs' : 'Offline · Paused'">Online</span>
+                        </button>
+                    </form>
+                    <nav class="dash-nav">
+                        <a th:href="@{/worker/dashboard}" class="active"><i class="bi bi-grid"></i>Dashboard</a>
+                        <a th:href="@{/worker/requests}"><i class="bi bi-inbox"></i>Booking Requests
+                            <span th:if="${pendingCount > 0}" class="badge bg-danger ms-auto" th:text="${pendingCount}">1</span></a>
+                        <a th:href="@{/worker/profile}"><i class="bi bi-person-badge"></i>Profile &amp; Slots</a>
+                        <a th:href="@{/worker/earnings}"><i class="bi bi-wallet2"></i>Earnings &amp; Bonuses</a>
+                        <a th:href="@{/worker/reviews}"><i class="bi bi-star"></i>Ratings &amp; Reviews</a>
+                    </nav>
+                </div>
+            </div>
+
+            <div class="col-lg-9">
+                <!-- 5-Job Milestone Incentive Progress Card -->
+                <div class="incentive-card mb-4">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                        <div>
+                            <h5 class="fw-bold mb-0"><i class="bi bi-trophy-fill text-warning me-2"></i>5-Job Incentive Bonus Tracker</h5>
+                            <p class="small text-muted mb-0">
+                                Earn an automatic <strong class="text-dark">₹<span th:text="${appIncentiveBonus}">500</span> bonus</strong> after every
+                                <strong th:text="${appIncentiveEvery}">5</strong> completed bookings!
+                            </p>
+                        </div>
+                        <div class="text-end">
+                            <div class="small text-muted">Total Incentives Earned</div>
+                            <div class="fs-5 fw-bold text-success tabular-nums" th:text="'₹' + ${#numbers.formatDecimal(worker.totalIncentivesEarned,1,2)}">₹500.00</div>
+                        </div>
+                    </div>
+                    <div class="kc-progress my-2">
+                        <div class="kc-progress-bar" th:style="'width:' + ${progressPercent} + '%'"></div>
+                    </div>
+                    <div class="d-flex justify-content-between small fw-semibold">
+                        <span th:text="${jobsInCycle} + ' / ' + ${appIncentiveEvery} + ' completed in current cycle'">0 / 5 completed</span>
+                        <span class="text-primary" th:text="${jobsToNextBonus} + ' more job(s) to unlock next ₹' + ${appIncentiveBonus} + ' bonus'">5 more</span>
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-6 col-md-3">
+                        <div class="kc-stat-card">
+                            <div class="small text-muted">New Requests</div>
+                            <div class="fs-3 fw-bold text-warning tabular-nums" th:text="${pendingCount}">0</div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="kc-stat-card">
+                            <div class="small text-muted">Active Jobs</div>
+                            <div class="fs-3 fw-bold text-primary tabular-nums" th:text="${activeCount}">0</div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="kc-stat-card">
+                            <div class="small text-muted">Completed Jobs</div>
+                            <div class="fs-3 fw-bold text-success tabular-nums" th:text="${worker.completedJobsCount}">0</div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="kc-stat-card">
+                            <div class="small text-muted">Total Earnings</div>
+                            <div class="fs-4 fw-bold text-dark tabular-nums" th:text="'₹' + ${#numbers.formatDecimal(totalEarnings,0,0)}">₹0</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="kc-card overflow-hidden">
+                    <div class="d-flex justify-content-between align-items-center p-3 border-bottom">
+                        <h6 class="fw-bold mb-0">Latest Booking Requests</h6>
+                        <a th:href="@{/worker/requests}" class="small text-primary text-decoration-none fw-semibold">Manage all</a>
+                    </div>
+                    <div th:if="${bookings.isEmpty()}" class="p-4 text-center text-muted small">
+                        No booking requests yet. Keep your profile updated and stay online!
+                    </div>
+                    <div class="table-responsive" th:if="${!bookings.isEmpty()}">
+                        <table class="table kc-table mb-0">
+                            <thead><tr><th>Code</th><th>Customer</th><th>Schedule</th><th>Payout</th><th>Status</th><th class="text-end">Action</th></tr></thead>
+                            <tbody>
+                            <tr th:each="b, iter : ${bookings}" th:if="${iter.index < 6}">
+                                <td><span class="font-mono-kc fw-semibold" th:text="${b.bookingCode}">KC-1</span></td>
+                                <td class="fw-medium" th:text="${b.customerName}">Customer</td>
+                                <td class="small" th:text="${#temporals.format(b.serviceDate,'dd MMM')} + ' · ' + ${b.serviceTime}">Date</td>
+                                <td class="tabular-nums fw-bold text-success" th:text="'₹' + ${#numbers.formatDecimal(b.workerPayout,1,2)}">₹500</td>
+                                <td><span class="status-pill" th:classappend="'status-' + ${b.status.name()}" th:text="${b.status.label}">Pending</span></td>
+                                <td class="text-end"><a th:href="@{/bookings/{id}(id=${b.id})}" class="btn btn-kc-primary btn-sm">Open</a></td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div th:replace="~{fragments/layout :: toasts}"></div>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>
